@@ -1,0 +1,45 @@
+{
+  "_format": "hh3-sol-build-info-1",
+  "id": "solc-0_8_28-0b2608dcb6970ada8cc58649d31ce88e061a9271",
+  "solcVersion": "0.8.28",
+  "solcLongVersion": "0.8.28+commit.7893614a",
+  "userSourceNameMap": {
+    "contracts/ERC1155.sol": "project/contracts/ERC1155.sol"
+  },
+  "input": {
+    "language": "Solidity",
+    "settings": {
+      "evmVersion": "cancun",
+      "optimizer": {
+        "enabled": true,
+        "runs": 200
+      },
+      "outputSelection": {
+        "*": {
+          "": [
+            "ast"
+          ],
+          "*": [
+            "abi",
+            "evm.bytecode",
+            "evm.deployedBytecode",
+            "evm.methodIdentifiers",
+            "metadata"
+          ]
+        }
+      },
+      "remappings": []
+    },
+    "sources": {
+      "project/contracts/ERC1155.sol": {
+        "content": "// SPDX-License-Identifier: MIT\npragma solidity ^0.8.28;\n\nimport {IERC1155} from \"./interfaces/IERC1155.sol\";\nimport {Events} from \"./libs/events.sol\";\n\ncontract ERC1155 is IERC1155 {\n    string public name;\n    string public symbol;\n    address public owner;\n\n    mapping(uint256 => string) private tokenUris;\n    mapping(address => mapping(uint256 => uint256)) public balances;\n    mapping(address => mapping(address => bool)) public approvals;\n\n    modifier onlyOwner() {\n        require(msg.sender == owner, \"youre not the owner of this token\");\n        _;\n    }\n\n    constructor(string memory _name, string memory _symbol) {\n        name = _name;\n        symbol = _symbol;\n        owner = msg.sender;\n    }\n\n    function mint(\n        address to,\n        uint256 tokenId,\n        uint256 amount,\n        string memory tokenUri\n    ) external onlyOwner {\n        require(to != address(0), \"cant mint to zero address\");\n        require(amount > 0, \"amount must be greater than zero\");\n        balances[to][tokenId] += amount;\n    }\n\n    function balanceOf(\n        address account,\n        uint256 id\n    ) public view returns (uint256) {\n        return balances[account][id];\n    }\n\n    function balanceOfBatch(\n        address[] memory accounts,\n        uint256[] memory ids\n    ) public view returns (uint256[] memory) {\n        uint256[] memory batchBalances = new uint256[](accounts.length);\n        for (uint256 i = 0; i < accounts.length; i++) {\n            batchBalances[i] = balanceOf(accounts[i], ids[i]);\n        }\n        return batchBalances;\n    }\n\n    function setApprovalForAll(address operator, bool approved) public {\n        require(msg.sender != operator, \"\");\n        approvals[msg.sender][operator] = approved;\n    }\n\n    function isApprovedForAll(\n        address account,\n        address operator\n    ) public view returns (bool) {\n        return approvals[account][operator];\n    }\n\n    function safeTransferFrom(\n        address from,\n        address to,\n        uint256 id,\n        uint256 amount,\n        bytes memory data\n    ) public {\n        require(to != address(0), \"Cant Transfer to zero address\");\n        require(balances[from][id] >= amount, \"insufficient balances\");\n\n        balances[from][id] -= amount;\n        balances[to][id] += amount;\n    }\n\n    function safeBatchTransferFrom(\n        address from,\n        address to,\n        uint256[] memory ids,\n        uint256[] memory amounts,\n        bytes memory data\n    ) public {\n        require(to != address(0), \"Cant Transfer to zero address\");\n\n        for (uint256 i = 0; i < ids.length; i++) {\n            require(\n                balances[from][ids[i]] >= amounts[i],\n                \"Insufficient balance\"\n            );\n            balances[from][ids[i]] -= amounts[i];\n            balances[to][ids[i]] += amounts[i];\n        }\n    }\n\n    function uri(uint256 tokenId) public view returns (string memory) {\n        return tokenUris[tokenId];\n    }\n\n    function safeTransferFrom(\n        address _from,\n        address _to,\n        uint256 _value,\n        bytes calldata _data\n    ) external override {}\n\n    function safeBatchTransferFrom(\n        address _from,\n        address _to,\n        uint256[] calldata _value,\n        bytes calldata _data\n    ) external override {}\n}\n"
+      },
+      "project/contracts/interfaces/IERC1155.sol": {
+        "content": "// SPDX-License-Identifier: SEE LICENSE IN LICENSE\npragma solidity ^0.8.28;\n\ninterface IERC1155 {\n    function mint(address to, uint256 tokenId, uint256 amount, string memory tokenURI) external;\n    function safeTransferFrom(address _from,address _to,uint256 _value, bytes calldata _data) external;\n    function safeBatchTransferFrom(address _from,address _to,uint256[] calldata _value, bytes calldata _data) external;\n    function balanceOf(address _owner, uint256 _id) external view returns(uint256);\n    function balanceOfBatch(address[] calldata _owners, uint256[] calldata _ids) external view returns(uint256[] calldata);\n    function setApprovalForAll(address _operator,bool _approved) external;\n    function isApprovedForAll(address _owner,address _operator) external view returns(bool);\n\n}"
+      },
+      "project/contracts/libs/events.sol": {
+        "content": "// SPDX-License-Identifier: SEE LICENSE IN LICENSE\npragma solidity ^0.8.28;\n\nlibrary Events {\n    event TransferSingle(address indexed _operator, address indexed _from,address indexed _to, uint256 _id, uint256 _value);\n    event TransferBatch(address indexed _operator, address indexed _from,address indexed _to, uint256[] _ids, uint256[] _values);\n    event ApprovalForAll(address indexed _owner, address indexed _operator,bool _approved);\n    event URI(string _value,uint256 indexed _id);\n    \n}"
+      }
+    }
+  }
+}
